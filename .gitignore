@@ -1,0 +1,13 @@
+# secrets
+.env
+.env.local
+*.key
+
+# deps / caches
+node_modules/
+__pycache__/
+*.pyc
+
+# os
+.DS_Store
+Thumbs.db
