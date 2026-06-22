@@ -133,3 +133,21 @@ working on Gemini** — quality tiers just degrade gracefully instead of failing
 - **DALL-E 3 images** (ilproai, ilpro-real-estate) — watda already has a free image path
   (Pollinations / Together free tier) that could be reused.
 - **OpenAI** is only used for DALL-E, nowhere else.
+
+---
+
+## 6. Tests
+
+The Python router has a stdlib-only test suite (`test_llm.py`, no dependencies) covering the
+pure functions and the fallback loop itself — provider HTTP calls are monkeypatched, so no
+network is touched. Run it:
+
+```
+python -m unittest test_llm -v      # 35 tests
+```
+
+What's covered:
+- **`_is_fallbackable`** — every fallback status code falls back; a `400`/`404` does **not** (that's our bug, not the provider being down); message-regex matches (quota/rate-limit/unauthorized…).
+- **`_provider_order`** — tier ordering (quality→Claude first, cheap→Gemini first), the `LLM_DISABLE_ANTHROPIC` kill switch, `LLM_FORCE_PROVIDER`, and missing-key filtering.
+- **request normalization** — `_anthropic_body` / `_gemini_body` for text, images, system, stop, temperature, and the `thinkingBudget:0` default.
+- **the fallback loop (`_run`)** — primary succeeds (no fallback); falls back to Gemini on a 429; a non-fallbackable 400 raises instead of falling back; both-down raises; no-providers raises; streaming delivers deltas; the `on_result` metrics hook fires.
